@@ -276,7 +276,7 @@ export function journey(stops,reduced){
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
  }
  section.hidden=false;resize()
- window.addEventListener('resize',resize)
+ new ResizeObserver(resize).observe(canvas)
  const start=new V(-1,14,48),end=new V(),look=new V(),up=new V(0,1,0)
  const hero=el('home'),theater=canvas.parentElement
  const actions=el('actions'),chapter=actions.closest('.chapter')

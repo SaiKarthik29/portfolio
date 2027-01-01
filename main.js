@@ -11,8 +11,15 @@ for(let i=0;i<=14;i++){
   const dot=document.createElementNS('http://www.w3.org/2000/svg','ellipse')
   Object.entries({cx:p.x,cy:p.y,rx:i?7:11,ry:i?5:8,fill:'#fff9bc',stroke:'#ff7e18'}).forEach(([k,v])=>dot.setAttribute(k,v))
   $('#dots').append(dot)
-  if(!reduced)dot.animate([{opacity:0},{opacity:1}],{duration:200,delay:1550*i/14,fill:'backwards'})
 }
+// Give the landscape a painted frame before starting the route and its markers.
+const landscape=$('.scene img')
+landscape.decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  $('.scene').classList.add('ready')
+  if(!reduced)$('#dots').querySelectorAll('ellipse').forEach((dot,i)=>{
+    dot.animate([{opacity:0},{opacity:1}],{duration:200,delay:1550*i/14,fill:'backwards'})
+  })
+}))).catch(()=>{/* Keep the route hidden if the landscape cannot load. */})
 const projects=[
  ['MedScope Research','Python · PyTorch · SimCLR · FastAPI · React','For my major project, I built a research app for exploring chest X-ray models. It brings prediction heatmaps, similar cases and reviewer feedback into one place. I compared self-supervised pretraining with supervised learning on the same 2,000 held-out images across 14 findings. The results are for research only.','',''],
  ['SmartForm AI','TypeScript · React · Vite · Manifest V3 · Chrome Storage','I built a Chrome extension that matches form labels to a saved profile. It recognizes new fields as a page changes, skips completed inputs and lets users choose automatic filling, suggestions or manual control. Profile data stays in the browser.','SmartForm-AI',''],
