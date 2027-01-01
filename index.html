@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai Karthik — Software Engineer</title>
+<meta name="description" content="Follow Sriram Sai Karthik’s journey through software engineering, projects and education.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><a id="brand" href="#home">SK</a>
+<nav id="primary" aria-label="Milestones"></nav>
+<button id="indexToggle" aria-expanded="false" aria-controls="chapters">Menu ☰</button>
+<button id="skip">Skip to Portfolio</button>
+<a id="resume" href="/Sai-Karthik.pdf" target="_blank" rel="noopener noreferrer">Résumé ↗</a></header>
+<nav id="chapters" hidden></nav><main>
+<section id="journey"><div class="theater"><div id="home">
+<div class="scene">
+<img src="./landscape.png" alt="A traveler looks across a stone labyrinth above the clouds at sunrise." fetchpriority="high">
+<svg viewBox="0 0 1672 941" aria-hidden="true">
+<defs><path id="route" pathLength="1" d="M807 784 L805 681 L1091 678 L1062 612 L867 612 L862 550 L596 550 L611 511 L474 509 L524 477 L749 478 L761 452 L860 451 L860 422"/></defs>
+<use href="#route" stroke="#ff3000" stroke-width="17" filter="blur(9px)"/>
+<use href="#route" stroke="#ff5100" stroke-width="8" filter="blur(2px)"/>
+<use href="#route" stroke="#fffac4" stroke-width="3"/>
+<g id="dots"></g>
+</svg>
+</div>
+<div class="mist"></div>
+<div class="intro"><h1>Sai Karthik</h1><p>Software Engineer</p><div>I build web applications, browser extensions and machine learning tools.</div></div>
+<div class="base"><button id="scroll">Scroll down <span>↓</span></button></div>
+</div>
+<canvas id="world" aria-label="Island maze. Scroll to travel, drag to orbit or use the arrow keys to explore."></canvas>
+<div class="hud"><button id="mode">Explore freely</button></div>
+<div class="chapter" tabindex="0"><div class="sheet"><small id="stage"></small><h2 id="landmark"></h2><div id="hint"></div>
+<div id="actions"></div></div></div>
+<div class="pad" hidden><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
+<div id="trail"></div>
+</div>
+</section>
+</main>
+<div id="quick" hidden></div>
+<script type="module" src="./main.js"></script>
+<img hidden id="stone" src="./stone.png" alt=""><img hidden id="cloud" src="./cloud.png" alt=""></body></html>
+
