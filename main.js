@@ -95,6 +95,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
 let go,failed=false
 function viewQuick(show){
  quick.hidden=!show
+ $('#journey').inert=show
  document.body.classList.toggle('direct',show)
  skip.textContent=show?'Back to maze':'Skip to Portfolio'
  if(show)quick.scrollTop=0

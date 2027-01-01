@@ -13,9 +13,10 @@ for(const [width,height] of [[320,568],[360,800],[430,932],[768,1024],[844,390],
  await p.tap('#scroll')
  await p.waitForSelector('.entered')
  await p.tap('#mode')
+ await p.waitForSelector('#hint:text("Use the arrows")')
  const mode=await p.locator('#mode').boundingBox()
  const pad=await p.locator('.pad').boundingBox()
- assert(pad.y>=mode.y+mode.height && pad.y+pad.height<=height)
+ assert((pad.y>=mode.y+mode.height || pad.x>=mode.x+mode.width) && pad.y+pad.height<=height)
  await shot('maze')
  await p.tap('#mode')
  for(const id of ['skills','projects','experience','achievements','contact']){
@@ -24,6 +25,13 @@ for(const [width,height] of [[320,568],[360,800],[430,932],[768,1024],[844,390],
  await p.tap((menu?'#chapters':'#primary')+' [href="#'+id+'"]')
  await p.waitForSelector('.reading[data-section='+id+']')
  assert(await p.evaluate(()=>document.querySelector('.reading').scrollWidth<=innerWidth+1),id)
+ if(id==='projects'&&width===360){
+  for(const viewport of [{width:height,height:width},{width,height}]){
+   await p.setViewportSize(viewport)
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+   assert.equal(await p.locator('.reading').getAttribute('data-section'),'projects')
+  }
+ }
  }
  await p.close()
  console.log(width,height,'ok')

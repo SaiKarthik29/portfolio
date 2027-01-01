@@ -232,7 +232,8 @@ export function journey(stops,reduced){
  let free=false,drag=null,yaw=0,pitch=0,step=0,progress=0,last=0,walking=0,active=false
  
  const height=()=>section.offsetHeight-canvas.clientHeight
- const fraction=()=>clamp(-section.getBoundingClientRect().top/height())
+ let travelHeight=height()
+ const fraction=()=>clamp(-section.getBoundingClientRect().top/travelHeight)
  
  function mode(value){
   free=value;keys.clear();pad.hidden=!free
@@ -246,7 +247,7 @@ export function journey(stops,reduced){
  }
  const inView=()=>section.getBoundingClientRect().top<=5&&section.getBoundingClientRect().bottom>=canvas.clientHeight-5
  window.addEventListener('keydown',e=>{
-  if(e.target.closest?.('.reach'))return
+  if(activeStop||!el('quick').hidden||e.target.closest?.('.reach'))return
   if(progress<.09||!inView()||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.code==='Escape')mode(false)
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
@@ -334,7 +335,7 @@ export function journey(stops,reduced){
   }
  }
 
- function setScroll(t){window.scrollTo({top:t*height(),behavior:'instant'})}
+ function setScroll(t){window.scrollTo({top:t*travelHeight,behavior:'instant'})}
  function begin(){
   if(reduced){setScroll(.1);return}
   if(flight!==null)return
@@ -349,14 +350,17 @@ export function journey(stops,reduced){
   setScroll(progress)
  }
  if(location.hash)navigate(location.hash.slice(1))
+ let shownFree=false
  function present(i,arrived){
-  if(current===i&&activeStop===arrived)return
-  current=i;activeStop=arrived
+  if(current===i&&activeStop===arrived&&shownFree===free)return
+  current=i;activeStop=arrived;shownFree=free
   const [id,title,body,content='']=stops[i]
   const last=i===stops.length-1
   el('stage').textContent=last?(arrived?'':'Contact'):(arrived?'Milestone ':'Next · ')+'0'+(i+1)+' / '+String(stops.length-1).padStart(2,'0')
   el('landmark').textContent=arrived&&last?heading:title
-  el('hint').innerHTML=arrived?'<p>'+body+'</p>'+content:free?'Walk with WASD or the arrows. Drag to look around.':'Scroll to walk · Drag to look around'
+  el('hint').innerHTML=arrived?'<p>'+body+'</p>'+content:free?
+   (matchMedia('(pointer: coarse)').matches?'Use the arrows to walk · Drag to look around':'Walk with WASD or the arrows. Drag to look around.'):
+   'Scroll to walk · Drag to look around'
   actions.innerHTML=last&&arrived?'<a href="#home">Back to start ↑</a>':''
   chapter.classList.toggle('reading',arrived)
   chapter.scrollTop=restoredTop;restoredTop=0
@@ -387,6 +391,12 @@ export function journey(stops,reduced){
  function frame(now){
   if(!active)return
   requestAnimationFrame(frame)
+  // Keep the same point on the path when rotation changes the scroll range.
+  const range=height()
+  if(range>0&&Math.abs(range-travelHeight)>1){
+   travelHeight=range
+   setScroll(flight===null?progress:0)
+  }
   if(!el("quick").hidden){last=now;return}
   const previous=last
   const dt=Math.max(0,Math.min(.09,(now-last)/1000));last=now
