@@ -63,7 +63,14 @@ const skills=[
  ['Development tools','Git, GitHub, VS Code, Vercel']
 ]
 const stops=[
- ['about','About Me','I’m Sriram Sai Karthik, a computer science student at ACE Engineering College specializing in AI and machine learning. I like building software that takes repetitive work out of everyday tasks. SmartForm AI grew from filling in the same details across different forms. My major project, MedScope, explores how machine learning models learn from limited labeled data.'],
+ ['about','About Me',[
+  "I'm Sriram Sai Karthik, a final-year Computer Science and Engineering student specializing in Artificial Intelligence and Machine Learning at ACE Engineering College, Hyderabad.",
+  "I'm passionate about software engineering, problem-solving and building intelligent applications that solve real-world challenges.",
+  "My technical interests include Java, Data Structures and Algorithms, Full-Stack Web Development, Automation and AI-powered applications.",
+  "Currently, I'm gaining industry experience as a Frontend Developer Intern at GyanNidhi Innovations Pvt. Ltd., where I contribute to software features, product testing, technical research and implementations.",
+  "Beyond academics, I actively practice coding, explore emerging technologies and develop projects that combine creativity with practical engineering.",
+  "My goal is to become a skilled Software Development Engineer who builds reliable, scalable and impactful software solutions."
+ ].join('</p><p>')],
  ['skills','Skills','', '<dl>'+skills.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'],
  ['projects','Projects','',projectList+'<div class="links"><a href="https://github.com/SaiKarthik29?tab=repositories">More on GitHub ↗</a></div>'],
  ['experience','Experience','Frontend Developer Intern',
