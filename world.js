@@ -216,11 +216,12 @@ export function journey(stops,reduced){
 
   const veil=shape(g,cube,new T.MeshBasicMaterial({color:tint,transparent:true}),0,1.7,0,2,3.4,.02)
   const aura=sprite(halo,g.position.x,1.75,g.position.z+.42,5,7,tint,.7)
+  const v=new V(),eye=new V(),cross=new V()
   return d=>{
    const k=smooth((d-.5)/2.4)
    veil.scale.y=Math.max(.001,3.4*k);veil.position.y=3.4-veil.scale.y/2;veil.material.opacity=k*.85;aura.material.opacity=k*.72
-   const v=route[idx].clone().sub(pos),eye=camera.position.clone().sub(pos)
-   g.visible=!(v.dot(eye)>0&&v.length()<6&&v.clone().cross(eye.normalize()).length()<3.7)
+   v.subVectors(route[idx],pos);eye.subVectors(camera.position,pos)
+   g.visible=!(v.dot(eye)>0&&v.lengthSq()<36&&cross.crossVectors(v,eye.normalize()).lengthSq()<3.7**2)
    aura.visible=g.visible
   }
  })
@@ -283,6 +284,10 @@ export function journey(stops,reduced){
  new ResizeObserver(resize).observe(canvas)
  const start=new V(-1,14,48),end=new V(),look=new V(),up=new V(0,1,0)
  const hero=el('home'),theater=canvas.parentElement
+ const veil=document.createElement('div')
+ veil.className='flight-cloud'
+ theater.append(veil)
+ const prev=new V(),delta=new V(),distances=new Float64Array(gates.length)
  const actions=el('actions'),chapter=actions.closest('.chapter')
  // Paint the maze interface under the opaque landing scene before the flight.
  // Keep the preview header out of navigation and remove it on first use.
@@ -378,7 +383,7 @@ export function journey(stops,reduced){
   if(!progress && !document.hidden && el('quick').hidden)renderer.render(scene,camera)
  }).finally(()=>{prepared=true;last=performance.now()})
  if(!saved && !location.hash)present(0,false)
- let lastUI=-1
+ let lastUI=-1,lastOffset=NaN
  function frame(now){
   if(!active)return
   requestAnimationFrame(frame)
@@ -393,8 +398,9 @@ export function journey(stops,reduced){
    flight+=Math.max(0,Math.min(.16,(now-previous)/1000))
    const elapsed=clamp(flight/7.2)
    progress=.102*elapsed
-   setScroll(progress)
-   if(elapsed===1)flight=null
+   // The camera owns the descent. Sync the document once at the handoff.
+   if(elapsed===1){setScroll(progress);flight=null}
+   else if(target>0)setScroll(0)
   }else{
    if(free&&Math.abs(progress-target)>.015)mode(false)
    if(!free){
@@ -409,7 +415,7 @@ export function journey(stops,reduced){
    const fade=smooth((progress-.004)/.061)
    hero.style.opacity=1-fade
    if(hero.inert!==(fade>.55))hero.inert=fade>.55
-   theater.style.setProperty('--veil',reduced?0:Math.sin(fade*Math.PI)*.94)
+   veil.style.opacity=reduced||fade===1?0:Math.max(.001,Math.sin(fade*Math.PI)*.94)
    theater.style.setProperty('--ui',smooth((progress-.06)/.04))
    const entered=progress>.075
    if(hud.inert===entered)hud.inert=chapter.inert=!entered
@@ -417,13 +423,13 @@ export function journey(stops,reduced){
    if(progress>.044 && preview.isConnected)preview.remove()
    document.body.classList.toggle('inside',progress>.044)
   }
-  if(progress<.001){theater.classList.remove('at-gate');return}
+  if(progress<.001&&flight===null){theater.classList.remove('at-gate');return}
   const time=clamp((progress-.1)/.9)*stops.length
   let index=Math.min(stops.length-1,Math.floor(time))
   const phase=time-index
   const from=gates[index-1]||0
   let arrived=phase>=.57
-  const prev=pos.clone();prev.y=0;pos.y=0
+  prev.copy(pos);prev.y=0;pos.y=0
   if(free){
    const input=k=>Number(keys.has('Arrow'+k)||keys.has('Key'+({Up:'W',Left:'A',Right:'D',Down:'S'})[k]))
    const dir=new V(input('Right')-input('Left'),0,input('Down')-input('Up')).normalize().applyAxisAngle(up,yaw).multiplyScalar(dt*4.8)
@@ -434,13 +440,13 @@ export function journey(stops,reduced){
    const n=Math.min(max-1,Math.floor(step))
    pos.lerpVectors(route[n],route[n+1],step-n)
   }
-  const delta=pos.clone().sub(prev),distance=delta.length()
+  const distance=delta.subVectors(pos,prev).length()
   walking+=Math.min(distance,dt*6)
   if(distance>.0001){
    const a=Math.atan2(-delta.x,-delta.z)-actor.body.rotation.y
    actor.body.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*13)
   }
-  const distances=gates.map(i=>route[i].distanceTo(pos))
+  for(let i=0;i<gates.length;i++)distances[i]=route[gates[i]].distanceTo(pos)
   if(free){
    index=distances.indexOf(Math.min(...distances));arrived=distances[index]<2.4
   }
@@ -460,11 +466,15 @@ export function journey(stops,reduced){
   camera.position.lerpVectors(start,end,fly)
   camera.position.x+=Math.sin(fly*Math.PI)*3
   focus.value.copy(pos)
-  distances.forEach((d,i)=>doors[i](d))
+  for(let i=0;i<doors.length;i++)doors[i](distances[i])
   look.set(pos.x-Math.sin(bearing)*1.6,mobile?.12:1.05,pos.z-Math.cos(bearing)*1.6)
   look.z-=(1-fly)*17
   camera.lookAt(look)
-  camera.setViewOffset(canvas.width,canvas.height, mobile?0:-canvas.width*.143*fly,0,canvas.width,canvas.height)
+  const offset=mobile?0:-canvas.width*.143*fly
+  if(offset!==lastOffset||camera.view?.fullWidth!==canvas.width||camera.view?.fullHeight!==canvas.height){
+   camera.setViewOffset(canvas.width,canvas.height,offset,0,canvas.width,canvas.height)
+   lastOffset=offset
+  }
   shade.position.set(pos.x,.038,pos.z)
   light.position.copy(route[gates[index]]);light.position.y=1.6
   actor.walk(walking,clamp(distance/(dt*2||1)),reduced?0:now*.001)

@@ -110,7 +110,8 @@ body:has(dialog[open]){overflow:hidden}
 #fallback,.basic .theater>:not(#home),.basic .theater:after,.basic .theater:before{display:none}
 .basic #fallback{display:block}
 .basic #journey{height:100vh;height:100dvh}
-.theater:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#fffbf577,#fff6ee),var(--cloud) center/cover;opacity:var(--veil,0);pointer-events:none;z-index:6}
+.flight-cloud{position:absolute;inset:0;background:radial-gradient(ellipse,#fffbf577,#fff6ee),var(--cloud) center/cover;opacity:.001;pointer-events:none;z-index:6}
+.theater:not(.entered) :is(#home,.flight-cloud){will-change:opacity}
 .theater:after{background:linear-gradient(180deg,#35221691,transparent 20%),linear-gradient(65deg,#100e0beb,transparent 60%);opacity:var(--ui,0)}
 .theater:not(.entered) .pad{visibility:hidden}
 .theater:not(.entered) :is(.hud,.chapter,#trail),.maze-preview{opacity:.001;pointer-events:none}
