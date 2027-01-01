@@ -166,6 +166,12 @@ header{position:fixed;inset:0 0 auto;z-index:20;gap:2vw;padding:1.8vh 3vw;font-s
 .reading h2{font-size:clamp(40px,5.8vw,96px)}
 #hint p{max-width:52ch}
 [data-section="about"] #hint p+p,#quick-about p+p{margin-top:1em}
+[data-section="experience"] #hint>p,#quick-experience>p{font-weight:700;font-size:clamp(20px,2vw,28px)}
+.internship{font-size:clamp(15px,1.25vw,18px);line-height:1.55;margin-top:.3em}
+.internship strong,.internship li::marker{color:#895022}
+.internship h3{margin:1.25em 0 .6em;font-size:1.1em}
+.internship ul{margin:0;padding-left:1.25em}
+.internship li+li{margin-top:.45em}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:.65em 1.6em}
 dd{margin:0}dt,.stack,summary span{color:#ffc486}
 details{border-bottom:1px solid #ffefca55;padding:.77em 0}

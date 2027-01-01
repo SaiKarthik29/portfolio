@@ -74,7 +74,21 @@ const stops=[
  ['skills','Skills','', '<dl>'+skills.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'],
  ['projects','Projects','',projectList+'<div class="links"><a href="https://github.com/SaiKarthik29?tab=repositories">More on GitHub ↗</a></div>'],
  ['experience','Experience','Frontend Developer Intern',
- '<dl><dt>Company</dt><dd>Gyannidhi Innovations Pvt. Ltd.</dd><dt>Tenure</dt><dd>3 months completed · Ongoing</dd></dl>'],
+ `<div class="internship">
+  <strong>GyanNidhi Innovations Pvt. Ltd.</strong>
+  <div>August 2026 – Present · Internship</div>
+  <div>Secunderabad, Telangana, India</div>
+  <h3>Roles and responsibilities</h3>
+  <ul>
+   <li>Contributing to frontend development and software product improvements.</li>
+   <li>Working on Job Pulse, a student dashboard for tracking job opportunities.</li>
+   <li>Testing spreadsheet functions and document management features in GlexDrive.</li>
+   <li>Researching Nextcloud Office and Collabora Online integrations and compatibility.</li>
+   <li>Exploring NotebookLM synchronization and AI-powered marketing email generation workflows.</li>
+   <li>Performing functional testing, debugging and technical feasibility analysis.</li>
+   <li>Collaborating with team members and presenting product demonstrations.</li>
+  </ul>
+ </div>`],
  ['achievements','Achievements','I’ve solved 400+ problems on LeetCode, practicing data structures and algorithms.',
  '<div class="links"><a href="https://leetcode.com/u/Sai_karthik29/">LeetCode profile ↗</a></div><h3 class="cert-title">Certifications</h3><dl class="certs"><dt>Cisco</dt><dd>CCNA coursework in networking, switching, routing, wireless, security and automation · Jan 2026</dd><dt>OpenEDG</dt><dd>Programming with Python Professional Certificate · Mar 2025</dd><dt>Microsoft</dt><dd>Career Essentials in Generative AI · Nov 2024</dd><dt>LinkedIn Learning</dt><dd>HTML Essential Training · Sep 2024<br>CSS Essential Training · Mar 2025</dd></dl>'],
  ['education','Education','ACE Engineering College',

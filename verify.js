@@ -17,7 +17,8 @@ for(const [width,height] of [[1366,768],[390,844]]){
  assert((await p.request.get(new URL(await p.locator('#resume').getAttribute('href'),p.url()).href)).headers()['content-type'].includes('pdf'))
  await p.click('#skip')
  assert.equal(await p.locator('#quick-projects .project').count(),5)
- assert.match(await p.innerText('#quick-experience'),/Gyannidhi Innovations/)
+ assert.match(await p.innerText('#quick-experience'),/GyanNidhi Innovations/)
+ assert.equal(await p.locator('#quick-experience li').count(),7)
  await shot('quick')
  await p.click('#skip')
  for(const [i,id] of ['about','skills','projects','experience','achievements','education','contact'].entries()){
@@ -25,7 +26,9 @@ for(const [width,height] of [[1366,768],[390,844]]){
   await p.click((width<870?'#chapters':'#primary')+' [href="#'+id+'"]')
   await p.waitForSelector('.reading[data-section='+id+']')
   if(id==='experience'){
-   assert.match(await p.innerText('#hint'),/Frontend Developer Intern[\s\S]*Gyannidhi Innovations[\s\S]*3 months completed/)
+  assert.match(await p.innerText('#hint'),/Frontend Developer Intern[\s\S]*GyanNidhi Innovations[\s\S]*August 2026 – Present[\s\S]*Secunderabad/)
+  assert.equal(await p.locator('#hint li').count(),7)
+  assert(await p.evaluate(()=>document.querySelector('.reading').scrollWidth<=innerWidth))
    assert.match(await p.textContent('#stage'),/04 \/ 06/)
    await shot('experience')
   }
