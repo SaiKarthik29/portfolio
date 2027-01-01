@@ -36,7 +36,7 @@ small{font:14px monospace;letter-spacing:.1em;text-transform:uppercase}
 #projects,#about{padding:7vw 6vw}
 #gates,.bio{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin-top:4vw}
 #gates button{text-align:left;font-size:clamp(18px,1.8vw,36px)}
-.art{display:grid;place-items:center;aspect-ratio:1/1.12;margin-bottom:18px;overflow:hidden;border-radius:48% 48% 0 0;background:linear-gradient(#34291b44,#281a0db0),url(./landscape.png) center/cover;color:#fff5da;font:600 5vw 'Bodoni Moda';transition:.45s}
+.art{display:grid;place-items:center;aspect-ratio:1/1.12;margin-bottom:18px;overflow:hidden;border-radius:48% 48% 0 0;background:linear-gradient(#34291b44,#281a0db0),url(./landscape.webp) center/cover;color:#fff5da;font:600 5vw 'Bodoni Moda';transition:.45s}
 #gates button:hover .art{transform:translateY(-8px)}
 .art.b{background-position:5%;filter:hue-rotate(125deg)}
 .art.c{background-position:98%;filter:grayscale(1)}
@@ -79,7 +79,7 @@ html{scroll-behavior:auto}
 .mist{display:none}
 }
 #journey{height:1480vh;height:calc(1380svh + 100dvh);background:#19130e}
-.theater{height:100vh;height:100dvh;position:sticky;top:0;background:url(./sky.png) center/cover;color:white;overflow:hidden}
+.theater{height:100vh;height:100dvh;position:sticky;top:0;background:url(./sky.webp) center/cover;color:white;overflow:hidden}
 #world{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 .theater:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#32180c62,transparent 18%,transparent 63%,#09130fc9)}
 .hud,.chapter,.pad,#trail{position:absolute;z-index:2;text-shadow:0 2px 9px #231403}

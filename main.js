@@ -35,11 +35,11 @@ const problems=[
  'Comparing prices across currencies means repeatedly recalculating amounts.'
 ]
 const previews=[
- '<img src="'+new URL('./medscope.png',import.meta.url).href+'" alt="MedScope image analysis workspace with the X-ray upload panel and analysis overview">',
- '<img src="'+new URL('./smartform.png',import.meta.url).href+'" alt="SmartForm AI dashboard showing autofill settings and profile memory">',
- '<img src="'+new URL('./attention.png',import.meta.url).href+'" alt="Attention Guardian dashboard showing learning progress, topics and recent study tips">',
- '<img src="'+new URL('./preview1.jpg',import.meta.url).href+'" alt="StyloFit storefront with clothing categories and shopping cart">',
- '<img src="'+new URL('./preview2.jpg',import.meta.url).href+'" alt="Currency Converter with USD and INR selected">'
+ '<img decoding="async" src="'+new URL('./medscope.png',import.meta.url).href+'" alt="MedScope image analysis workspace with the X-ray upload panel and analysis overview">',
+ '<img decoding="async" src="'+new URL('./smartform.png',import.meta.url).href+'" alt="SmartForm AI dashboard showing autofill settings and profile memory">',
+ '<img decoding="async" src="'+new URL('./attention.png',import.meta.url).href+'" alt="Attention Guardian dashboard showing learning progress, topics and recent study tips">',
+ '<img decoding="async" src="'+new URL('./preview1.jpg',import.meta.url).href+'" alt="StyloFit storefront with clothing categories and shopping cart">',
+ '<img decoding="async" src="'+new URL('./preview2.jpg',import.meta.url).href+'" alt="Currency Converter with USD and INR selected">'
 ]
 const types=['Major project','Chrome extension','Chrome extension','E-commerce','Web application']
 const projectList=projects.map(([name,tech,desc,repo,url],i)=>`
@@ -80,7 +80,7 @@ menu.innerHTML=stops.map(([id,title],i)=>'<a href="#'+id+'">'+(id==='contact'?'E
 const quickStops=[stops[2],...stops.filter(([id])=>id!=='projects')]
 quick.innerHTML='<small>Sriram Sai Karthik　/　Software Engineer</small>'+quickStops.map(([id,title,body,html=''])=>{
  return '<section id="quick-'+id+'"><h2>'+(id==='contact'?heading:title)+'</h2><p>'+body+'</p>'+html+'</section>'
-}).join('')
+}).join('').replaceAll('<img ', '<img loading="lazy" ')
 function separateLinks(root){
  for(const link of root.querySelectorAll('a:not([href^="#"])')){
   link.target='_blank'

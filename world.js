@@ -188,15 +188,19 @@ export function journey(stops,reduced){
  }))
  const line=new T.MeshBasicMaterial({color:0xffed9b})
  const glow=new T.MeshBasicMaterial({color:0xff710b})
+ const strips=[[],[]],markers=[]
  route.forEach((p,i)=>{
   if(i){
    const q=route[i-1]
-   for(const [mat,width,y] of [[glow,.155,.016],[line,.065,.024]])
-    shape(scene,cube,mat,(p.x+q.x)/2,y,(p.z+q.z)/2,Math.abs(q.x-p.x)+width,.012,Math.abs(q.z-p.z)+width)
+   for(const [list,width,y] of [[strips[0],.155,.016],[strips[1],.065,.024]])
+    list.push([(p.x+q.x)/2,y,(p.z+q.z)/2,Math.abs(q.x-p.x)+width,.012,Math.abs(q.z-p.z)+width,1])
   }
-  shape(scene,ball,line,p.x,.045,p.z,.13,.062,.13)
+  markers.push([p.x,.045,p.z,.13,.062,.13,1])
   sprite(halo,p.x,.1,p.z,1.3,.68,0xff7e15,.72)
  })
+ batch(cube,glow,strips[0])
+ batch(cube,line,strips[1])
+ batch(ball,line,markers)
  const doors=gates.map((idx,i)=>{
   const g=new T.Group();scene.add(g);g.position.copy(route[idx])
   const horizontal=route[idx-1].x!==route[idx].x
@@ -347,6 +351,18 @@ export function journey(stops,reduced){
  scene.add(dust)
  const shade=shape(scene,new T.PlaneGeometry(),new T.MeshBasicMaterial({map:halo,color:0x1e1007,transparent:true,depthWrite:false,opacity:.85}),0,.039,0,1.65,1.28,1)
  shade.rotation.x=-Math.PI/2;shade.castShadow=false
+ // Compile in parallel with image loading. Upload textures before the descent.
+ camera.position.copy(start)
+ camera.lookAt(0,0,0)
+ let prepared=false
+ const textures=[rock,cloud].map(async map=>{
+  await map.image.decode()
+  renderer.initTexture(map)
+ })
+ Promise.allSettled([renderer.compileAsync(scene,camera),...textures]).then(()=>{
+  if(!progress && !document.hidden && el('quick').hidden)renderer.render(scene,camera)
+ }).finally(()=>{prepared=true;last=performance.now()})
+ let lastUI=-1
  function frame(now){
   if(!active)return
   requestAnimationFrame(frame)
@@ -356,6 +372,7 @@ export function journey(stops,reduced){
   const target=fraction()
   if(ready&&target>0&&!reduced)begin()
   if(flight!==null){
+   if(!prepared){if(target>0)setScroll(0);return}
    // Time the first descent independently of wheel/touch momentum.
    flight+=Math.max(0,Math.min(.16,(now-previous)/1000))
    const elapsed=clamp(flight/7.2)
@@ -370,13 +387,17 @@ export function journey(stops,reduced){
    }
    if(target===0&&progress===0)ready=true
   }
-  const fade=smooth((progress-.004)/.061)
-  hero.style.opacity=1-fade
-  hero.inert=fade>.55
-  theater.style.setProperty('--veil',reduced?0:Math.sin(fade*Math.PI)*.94)
-  theater.style.setProperty('--ui',smooth((progress-.06)/.04))
-  theater.classList.toggle('entered',progress>.075)
-  document.body.classList.toggle('inside',progress>.044)
+  const ui=Math.min(progress,.1)
+  if(ui!==lastUI){
+   lastUI=ui
+   const fade=smooth((progress-.004)/.061)
+   hero.style.opacity=1-fade
+   hero.inert=fade>.55
+   theater.style.setProperty('--veil',reduced?0:Math.sin(fade*Math.PI)*.94)
+   theater.style.setProperty('--ui',smooth((progress-.06)/.04))
+   theater.classList.toggle('entered',progress>.075)
+   document.body.classList.toggle('inside',progress>.044)
+  }
   if(progress<.001){theater.classList.remove('at-gate');return}
   const time=clamp((progress-.1)/.9)*stops.length
   let index=Math.min(stops.length-1,Math.floor(time))
@@ -431,7 +452,8 @@ export function journey(stops,reduced){
   if(!reduced)dust.position.y=Math.sin(now*.00048)*.54
   for(const [i,m] of vapor.entries()){
    if(!reduced)m.position.x+=dt*.35*Math.sin(now*.0002+i)
-   if(i>=55)m.material.opacity=.72*smooth((camera.position.distanceTo(m.position)-2)/9)*(1-fly)
+   if(i>=55)m.visible=fly<1
+   if(i>=55&&m.visible)m.material.opacity=.72*smooth((camera.position.distanceTo(m.position)-2)/9)*(1-fly)
   }
   el('trail').style.setProperty('--progress',progress*100+'%')
   if(!arrived)renderer.render(scene,camera)
