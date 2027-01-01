@@ -272,6 +272,13 @@ body:has(.at-gate) header{background:#f8f4ea;color:#18271f;text-shadow:none;bord
 .autofill div{background:white;padding:9px 12px;border-radius:8px}
 .autofill b{color:#136454}
 .cert-title{font:600 clamp(28px,3vw,42px) 'Bodoni Moda',serif;letter-spacing:-.04em;margin:1em 0 .3em}
+.records,.certs{font-size:clamp(15px,1.3vw,18px);line-height:1.5}
+.records article+article{border-top:1px solid #d9d4c8;margin-top:1.1em;padding-top:1.1em}
+.records h3{font-size:1.25em;margin:0 0 .3em}
+.records article>div,.records article>strong,.records a{color:#895022}
+.records article>*+p,.records article>strong,.records a{display:block;margin-top:.4em}
+.records a{width:fit-content;text-decoration:underline;text-underline-offset:.2em}
+.certs{grid-template-columns:1fr 1fr;gap:1em 1.5em}
 .certs dd{line-height:1.45}
 @media(max-width:760px){.certs{grid-template-columns:1fr;gap:.3em}.certs dd{margin-bottom:1em}}
 

@@ -89,10 +89,57 @@ const stops=[
    <li>Collaborating with team members and presenting product demonstrations.</li>
   </ul>
  </div>`],
- ['achievements','Achievements','I’ve solved 400+ problems on LeetCode, practicing data structures and algorithms.',
- '<div class="links"><a href="https://leetcode.com/u/Sai_karthik29/">LeetCode profile ↗</a></div><h3 class="cert-title">Certifications</h3><dl class="certs"><dt>Cisco</dt><dd>CCNA coursework in networking, switching, routing, wireless, security and automation · Jan 2026</dd><dt>OpenEDG</dt><dd>Programming with Python Professional Certificate · Mar 2025</dd><dt>Microsoft</dt><dd>Career Essentials in Generative AI · Nov 2024</dd><dt>LinkedIn Learning</dt><dd>HTML Essential Training · Sep 2024<br>CSS Essential Training · Mar 2025</dd></dl>'],
- ['education','Education','ACE Engineering College',
- '<dl><dt>Degree</dt><dd>B.Tech in Computer Science</dd><dt>Specialization</dt><dd>Artificial Intelligence and Machine Learning</dd><dt>CGPA</dt><dd>8.06 / 10</dd><dt>Graduation</dt><dd>Expected May 2027</dd></dl>'],
+ ['achievements','Achievements','',`
+ <div class="records">
+  <article>
+   <h3>395+ LeetCode Problems</h3>
+   <p>Consistent coding practice has strengthened my algorithmic thinking, Java programming and problem-solving skills.</p>
+   <a href="https://leetcode.com/u/Sai_karthik29/">View LeetCode Profile ↗</a>
+  </article>
+  <article>
+   <h3>Research Paper Publication</h3>
+   <p><strong>Attention Guardian AI</strong><br>World Journal of Advanced Research and Reviews (WJARR)</p>
+   <div>Manuscript ID: WJARR-2026-0797</div>
+  </article>
+  <article>
+   <h3>3+ Deployed Applications</h3>
+   <p>I’ve built and deployed applications across AI, browser extensions and web development.</p>
+  </article>
+  <article>
+   <h3>7+ Professional Certificates</h3>
+   <p>I’ve completed technical courses from Microsoft, Cisco, OpenEDG and LinkedIn Learning.</p>
+  </article>
+ </div>
+ <h3 class="cert-title">Certifications</h3>
+ <dl class="certs">
+  <dt>Programming with Python Professional Certificate</dt><dd>OpenEDG Python Institute · March 2025</dd>
+  <dt>Career Essentials in Generative AI</dt><dd>Microsoft &amp; LinkedIn · November 2024</dd>
+  <dt>CCNA: Introduction to Networks</dt><dd>Cisco Networking Academy · January 2026</dd>
+  <dt>CCNA: Switching, Routing, and Wireless Essentials</dt><dd>Cisco Networking Academy · January 2026</dd>
+  <dt>CCNA: Enterprise Networking, Security, and Automation</dt><dd>Cisco Networking Academy · January 2026</dd>
+  <dt>CSS Essential Training</dt><dd>LinkedIn Learning · March 2025</dd>
+  <dt>HTML Essential Training</dt><dd>LinkedIn Learning · September 2024</dd>
+ </dl>`],
+ ['education','Education','',`
+ <div class="records">
+  <article>
+   <h3>ACE Engineering College</h3>
+   <div>2023 – 2027 (expected) · Ghatkesar, Hyderabad</div>
+   <p>Bachelor of Technology (B.Tech)<br>Computer Science and Engineering – Artificial Intelligence &amp; Machine Learning</p>
+   <p>Autonomous institution affiliated with JNTUH</p>
+   <strong>8.06 / 10 CGPA</strong>
+  </article>
+  <article>
+   <h3>Intermediate Education</h3>
+   <div>2021 – 2023</div>
+   <p>Mathematics, Physics and Chemistry (MPC)</p>
+   <strong>89.4% · 894 / 1000 marks</strong>
+  </article>
+  <article>
+   <h3>Secondary School Education</h3>
+   <strong>10 / 10 CGPA</strong>
+  </article>
+ </div>`],
  ['contact','Contact','I’m open to software engineering internships and full-time roles. Tell me about the team, the work, or a project you have in mind.',contact]
 ]
 const quick=$('#quick'),skip=$('#skip'),menu=$('#chapters'),toggle=$('#indexToggle')

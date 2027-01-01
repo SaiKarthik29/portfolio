@@ -32,7 +32,16 @@ for(const [width,height] of [[1366,768],[390,844]]){
    assert.match(await p.textContent('#stage'),/04 \/ 06/)
    await shot('experience')
   }
-  if(id==='achievements')assert((await p.innerText('#hint')).includes('400+'))
+  if(id==='achievements'||id==='education'){
+   assert(await p.evaluate(()=>document.querySelector('.reading').scrollWidth<=innerWidth))
+   assert.equal(await p.locator('#hint .records article').count(),id==='achievements'?4:3)
+   await shot(id)
+  }
+  if(id==='achievements'){
+   assert.match(await p.innerText('#hint'),/395\+[\s\S]*WJARR-2026-0797/)
+   assert.equal(await p.locator('#hint .certs dt').count(),7)
+  }
+  if(id==='education')assert.match(await p.innerText('#hint'),/8.06[\s\S]*89.4%[\s\S]*10 \/ 10 CGPA/)
   assert.equal(await p.locator('#hint a:not([target="_blank"])').count(),0)
   if(id!=='contact')assert.equal(await p.locator('#actions a').count(),0)
   if(id==='achievements')assert(await p.locator('#hint .certs').isVisible())
