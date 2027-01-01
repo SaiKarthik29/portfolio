@@ -284,6 +284,21 @@ export function journey(stops,reduced){
  const start=new V(-1,14,48),end=new V(),look=new V(),up=new V(0,1,0)
  const hero=el('home'),theater=canvas.parentElement
  const actions=el('actions'),chapter=actions.closest('.chapter')
+ // Paint the maze interface under the opaque landing scene before the flight.
+ // Keep the preview header out of navigation and remove it on first use.
+ const preview=document.createElement('div')
+ preview.className='inside maze-preview'
+ preview.inert=true
+ preview.setAttribute('aria-hidden','true')
+ const bar=document.querySelector('header').cloneNode(true)
+ for(const item of bar.querySelectorAll('[id]')){
+  item.classList.add('preview-'+item.id)
+  item.removeAttribute('id')
+ }
+ preview.append(bar)
+ theater.append(preview)
+ const hud=theater.querySelector('.hud')
+ hud.inert=chapter.inert=true
  const span=.9/stops.length
  let current=-2,activeStop=false,flight=null,ready=true
  const slot='odyssey:'+location.pathname
@@ -362,6 +377,7 @@ export function journey(stops,reduced){
  Promise.allSettled([renderer.compileAsync(scene,camera),...textures]).then(()=>{
   if(!progress && !document.hidden && el('quick').hidden)renderer.render(scene,camera)
  }).finally(()=>{prepared=true;last=performance.now()})
+ if(!saved && !location.hash)present(0,false)
  let lastUI=-1
  function frame(now){
   if(!active)return
@@ -392,10 +408,13 @@ export function journey(stops,reduced){
    lastUI=ui
    const fade=smooth((progress-.004)/.061)
    hero.style.opacity=1-fade
-   hero.inert=fade>.55
+   if(hero.inert!==(fade>.55))hero.inert=fade>.55
    theater.style.setProperty('--veil',reduced?0:Math.sin(fade*Math.PI)*.94)
    theater.style.setProperty('--ui',smooth((progress-.06)/.04))
-   theater.classList.toggle('entered',progress>.075)
+   const entered=progress>.075
+   if(hud.inert===entered)hud.inert=chapter.inert=!entered
+   theater.classList.toggle('entered',entered)
+   if(progress>.044 && preview.isConnected)preview.remove()
    document.body.classList.toggle('inside',progress>.044)
   }
   if(progress<.001){theater.classList.remove('at-gate');return}

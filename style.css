@@ -112,7 +112,15 @@ body:has(dialog[open]){overflow:hidden}
 .basic #journey{height:100vh;height:100dvh}
 .theater:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#fffbf577,#fff6ee),var(--cloud) center/cover;opacity:var(--veil,0);pointer-events:none;z-index:6}
 .theater:after{background:linear-gradient(180deg,#35221691,transparent 20%),linear-gradient(65deg,#100e0beb,transparent 60%);opacity:var(--ui,0)}
-.theater:not(.entered) :is(.hud,.chapter,.pad,#trail,#chapters){visibility:hidden}
+.theater:not(.entered) .pad{visibility:hidden}
+.theater:not(.entered) :is(.hud,.chapter,#trail),.maze-preview{opacity:.001;pointer-events:none}
+.theater:after{opacity:max(.001,var(--ui,0));will-change:opacity}
+.maze-preview{position:absolute;inset:0;z-index:3}
+.preview-brand{margin-right:auto}
+.preview-skip{border:1px solid;border-radius:30px;padding:.55em .95em}
+@media(max-width:870px){.preview-primary{display:none}}
+@media(min-width:871px){.preview-indexToggle{display:none}}
+.theater:not(.at-gate) :is(.hud,.chapter,#trail),header{will-change:opacity}
 .theater :is(.hud,.chapter,#trail){opacity:var(--ui,0)}
 #chapters{position:absolute;z-index:4;right:4%;top:12%;max-height:75%;overflow:auto;padding:18px 26px;background:#141b14f5;border-radius:14px}
 #chapters a{padding:.6em 0;display:block}
