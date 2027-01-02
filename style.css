@@ -312,3 +312,8 @@ body:has(.at-gate) header{background:#f8f4ea;color:#18271f;text-shadow:none;bord
  .reach .mail{font-size:14px;gap:4px}
  .reach .mail a{min-width:0}
 }
+
+.weather{position:absolute;inset:0;pointer-events:none}
+.drifting{position:absolute;background:var(--cloud) center/contain no-repeat;animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-19%,4%,0)}to{transform:translate3d(20%,-6%,0)}}
+.inside .drifting,.direct .drifting{animation-play-state:paused}

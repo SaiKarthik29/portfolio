@@ -1,6 +1,7 @@
 import {heading} from './contact.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {overlook} from './overlook.js'
 const V=T.Vector3, clamp=x=>Math.min(1,Math.max(0,x))
 const smooth=x=>T.MathUtils.smoothstep(x,0,1)
 const cube=new T.BoxGeometry(), ball=new T.SphereGeometry(1,16,12)
@@ -56,18 +57,23 @@ function traveler(scene){
   shape(body,cube,0xe6b76a,.13*side,1.1,.499,.052,.051,.014)
   shape(body,new T.TorusGeometry(.064,.01,8,24),leather,.13*side,1.288,.398,1,1,1).rotation.y=Math.PI/2
  }
- return {body,walk(dist,speed,t){
+ return {body,walk(dist,speed,t,air=0,impact=0,wind=0){
   const phase=dist*4.7
   for(const {leg,shin,arm,s} of limbs){
-   leg.rotation.x=s*Math.sin(phase)*.56*speed
-   shin.rotation.x=-Math.max(0,s*Math.cos(phase))*.88*speed
+   leg.rotation.x=s*Math.sin(phase)*.56*speed+.8*impact+air*(.32+s*.24)
+   shin.rotation.x=-Math.max(0,s*Math.cos(phase))*.88*speed-1.55*impact-.65*air
+   arm.rotation.z=s*(air*1.32+impact*.32)
    arm.rotation.x=-leg.rotation.x*.82
   }
-  body.position.y=.024+speed*.052*Math.abs(Math.sin(phase))
+  body.position.y=.024+speed*.052*Math.abs(Math.sin(phase))-.22*impact
   const pos=cape.geometry.attributes.position
   for(let j=0;j<=24;j++)for(let i=0;i<=20;i++){
    const u=i/20-.5,v=j/24
-   pos.setXYZ(j*21+i,u*(.57+.63*v)-v*v*(.2+.17*Math.sin(t*3-v*5)), -v*(1.11-.16*speed)+v*v*.055*Math.sin(9*u+t*4),v*(.45+speed*.41)+.09*Math.sin(u*18+v*4+t*2)*v-.23*u*u)
+   const gust=wind*(.65+.13*Math.sin(3*t-5*v)+.07*Math.cos(7*t-9*v))
+   const wave=Math.sin(u*18+v*4+t*2)
+   pos.setXYZ(j*21+i,u*(.57+.63*v)-v*v*(.2+.17*Math.sin(t*3-v*5)+gust+air*.77),
+    -v*(1.11-.16*speed)+v*v*(.055*Math.sin(9*u+t*4)+gust*(.47-.53*u)+air*1.37),
+    v*(.45+speed*.41+air*.59)+(.09+.09*wind)*wave*v-.23*u*u)
   }
   pos.needsUpdate=true;cloth.computeVertexNormals()
  }}
@@ -129,7 +135,7 @@ export function journey(stops,reduced){
    while(route.at(-1).x!==x||route.at(-1).z!==z)route.push(route.at(-1).clone().add(dir))
   }
  }
- const gates=[3,7,12,18,24,29,34]
+ const gates=[3,7,12,18,24,29,39]
  for(const p of route)tiles.add(key(p.x,p.z))
  const fringe=route.slice()
  while(fringe.length){
@@ -138,6 +144,8 @@ export function journey(stops,reduced){
   if(!options.length)fringe.splice(index,1)
   else{const q=options[Math.floor(rand()*options.length)];tiles.add(key(q.x,q.z));fringe.push(q)}
  }
+ // Continue out over the edge without changing the seeded maze.
+ for(let z=-10;z>=-14;z--){route.push(new V(0,0,z));tiles.add(key(0,z))}
  for(const p of route)p.multiplyScalar(unit)
  const max=route.length-1
  const blocks=[],grass=[],moss=[]
@@ -188,6 +196,19 @@ export function journey(stops,reduced){
  }))
  const line=new T.MeshBasicMaterial({color:0xffed9b})
  const glow=new T.MeshBasicMaterial({color:0xff710b})
+ const railStone=new T.MeshStandardMaterial({map:rock,color:0xcfb697})
+ for(let j=0;j<20;j++){
+  const z=-9.5*unit-(j+.5)*unit/4
+  shape(scene,cube,railStone,0,-.24,z,2.7,.48,unit/4-.012)
+  for(const side of [-1,1]){
+   shape(scene,cube,glow,side*1.29,.024,z,.045,.045,unit/4)
+   if(j%4===0){
+    shape(scene,cube,railStone,side*1.28,.32,z,.23,.76,.23)
+    shape(scene,ball,line,side*1.28,.79,z,.09,.09,.09)
+    sprite(halo,side*1.28,.79,z,.86,.86,0xffb34c,.9)
+   }
+  }
+ }
  const strips=[[],[]],markers=[]
  route.forEach((p,i)=>{
   if(i){
@@ -213,6 +234,19 @@ export function journey(stops,reduced){
   }
   shape(g,cube,basalt,0,3.66,0,2.8,.55,.7)
   shape(g,cube,rim,0,3.4,.36,2,.065,.05)
+  if(i===gates.length-1){
+   const gold=new T.MeshBasicMaterial({color:0xffe7a0})
+   for(const radius of [2.44,2.57]){
+    const ring=shape(g,new T.TorusGeometry(radius,.024,8,96),gold,0,1.88,-.45,1,1,1)
+    ring.castShadow=false
+   }
+   const sign=paint(512,c=>{
+    c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold 70px Georgia'
+    c.fillText('E X I T',256,281)
+   })
+   shape(g,new T.PlaneGeometry(),new T.MeshBasicMaterial({map:sign,transparent:true,depthWrite:false}),0,3.66,.365,2.35,2.35,1).castShadow=false
+   sprite(halo,0,2,-14*unit-1,12,12,0xffd488,.85)
+  }
 
   const veil=shape(g,cube,new T.MeshBasicMaterial({color:tint,transparent:true}),0,1.7,0,2,3.4,.02)
   const aura=sprite(halo,g.position.x,1.75,g.position.z+.42,5,7,tint,.7)
@@ -285,6 +319,7 @@ export function journey(stops,reduced){
  new ResizeObserver(resize).observe(canvas)
  const start=new V(-1,14,48),end=new V(),look=new V(),up=new V(0,1,0)
  const hero=el('home'),theater=canvas.parentElement
+ const animateHome=overlook(hero,traveler,reduced)
  const veil=document.createElement('div')
  veil.className='flight-cloud'
  theater.append(veil)
@@ -356,7 +391,7 @@ export function journey(stops,reduced){
   current=i;activeStop=arrived;shownFree=free
   const [id,title,body,content='']=stops[i]
   const last=i===stops.length-1
-  el('stage').textContent=last?(arrived?'':'Contact'):(arrived?'Milestone ':'Next · ')+'0'+(i+1)+' / '+String(stops.length-1).padStart(2,'0')
+  el('stage').textContent=last?'':(arrived?'Milestone ':'Next · ')+'0'+(i+1)+' / '+String(stops.length-1).padStart(2,'0')
   el('landmark').textContent=arrived&&last?heading:title
   el('hint').innerHTML=arrived?'<p>'+body+'</p>'+content:free?
    (matchMedia('(pointer: coarse)').matches?'Use the arrows to walk · Drag to look around':'Walk with WASD or the arrows. Drag to look around.'):
@@ -433,6 +468,7 @@ export function journey(stops,reduced){
    if(progress>.044 && preview.isConnected)preview.remove()
    document.body.classList.toggle('inside',progress>.044)
   }
+  if(progress<.065)animateHome(now)
   if(progress<.001&&flight===null){theater.classList.remove('at-gate');return}
   const time=clamp((progress-.1)/.9)*stops.length
   let index=Math.min(stops.length-1,Math.floor(time))
@@ -464,6 +500,10 @@ export function journey(stops,reduced){
   theater.classList.toggle('at-gate',arrived)
   present(index,arrived)
   const fly=free||reduced?1:smooth((progress-.018)/.084)
+  // Accelerate into a short landing compression before handing off to walking.
+  const fall=reduced||free?1:clamp((progress-.047)/.044)
+  const altitude=12*(1-fall*fall)
+  const impact=Math.sin(Math.PI*clamp((progress-.091)/.008))
   const mobile=camera.aspect<1
   // Blend the direction of neighboring segments before each bend.
   let heading=0
@@ -474,11 +514,13 @@ export function journey(stops,reduced){
   const bearing=yaw+(free?0:heading*.93+.14*Math.sin(step*.55))
   end.set(Math.sin(bearing)*5.9,3.28+pitch,Math.cos(bearing)*5.9).add(pos)
   camera.position.lerpVectors(start,end,fly)
+  camera.position.y+=altitude*.58
   camera.position.x+=Math.sin(fly*Math.PI)*3
   focus.value.copy(pos)
   for(let i=0;i<doors.length;i++)doors[i](distances[i])
   look.set(pos.x-Math.sin(bearing)*1.6,mobile?.12:1.05,pos.z-Math.cos(bearing)*1.6)
   look.z-=(1-fly)*17
+  look.y+=altitude*.97
   camera.lookAt(look)
   const offset=mobile?0:-canvas.width*.143*fly
   if(offset!==lastOffset||camera.view?.fullWidth!==canvas.width||camera.view?.fullHeight!==canvas.height){
@@ -487,7 +529,9 @@ export function journey(stops,reduced){
   }
   shade.position.set(pos.x,.038,pos.z)
   light.position.copy(route[gates[index]]);light.position.y=1.6
-  actor.walk(walking,clamp(distance/(dt*2||1)),reduced?0:now*.001)
+  shade.material.opacity=.85*(1-smooth(altitude/6))
+  actor.walk(walking,clamp(distance/(dt*2||1)),reduced?0:now*.001,smooth(altitude/1.8),impact)
+  pos.y+=altitude
   if(!reduced)dust.position.y=Math.sin(now*.00048)*.54
   for(const [i,m] of vapor.entries()){
    if(!reduced)m.position.x+=dt*.35*Math.sin(now*.0002+i)

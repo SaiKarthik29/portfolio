@@ -38,10 +38,10 @@ for(const [width,height] of [[1366,768],[390,844]]){
    await shot(id)
   }
   if(id==='achievements'){
-   assert.match(await p.innerText('#hint'),/395\+[\s\S]*WJARR-2026-0797/)
+   assert.match(await p.innerText('#hint'),/400\+[\s\S]*WJARR-2026-0797/)
    assert.equal(await p.locator('#hint .certs dt').count(),7)
   }
-  if(id==='education')assert.match(await p.innerText('#hint'),/8.06[\s\S]*89.4%[\s\S]*10 \/ 10 CGPA/)
+  if(id==='education')assert.match(await p.innerText('#hint'),/8.06[\s\S]*89.4%[\s\S]*Completed in 2021[\s\S]*10 \/ 10 CGPA/)
   assert.equal(await p.locator('#hint a:not([target="_blank"])').count(),0)
   if(id!=='contact')assert.equal(await p.locator('#actions a').count(),0)
   if(id==='achievements')assert(await p.locator('#hint .certs').isVisible())

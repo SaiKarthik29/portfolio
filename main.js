@@ -92,7 +92,7 @@ const stops=[
  ['achievements','Achievements','',`
  <div class="records">
   <article>
-   <h3>395+ LeetCode Problems</h3>
+   <h3>400+ LeetCode Problems</h3>
    <p>Consistent coding practice has strengthened my algorithmic thinking, Java programming and problem-solving skills.</p>
    <a href="https://leetcode.com/u/Sai_karthik29/">View LeetCode Profile ↗</a>
   </article>
@@ -137,6 +137,7 @@ const stops=[
   </article>
   <article>
    <h3>Secondary School Education</h3>
+   <div>Completed in 2021</div>
    <strong>10 / 10 CGPA</strong>
   </article>
  </div>`],
