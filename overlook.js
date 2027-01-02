@@ -14,9 +14,36 @@ export function drift(scene){
  scene.insertBefore(layers,scene.querySelector('svg'))
 }
 
+// Cover the original silhouette before the landscape can paint, even when
+// WebGL is still initializing or the browser has no 3D support.
+export function composeLandscape(photo){
+ const scene=photo.parentElement
+ const ledge=document.createElement('canvas')
+ ledge.width=252;ledge.height=300
+ Object.assign(ledge.style,{position:'absolute',left:522/13.66+'%',top:568/7.68+'%',width:126/13.66+'%',height:150/7.68+'%'})
+ const c=ledge.getContext('2d')
+ c.scale(2,2);c.translate(-522,-568)
+ const tile=(sx,sy,x,y,w,h)=>{
+  c.drawImage(photo,sx*photo.naturalWidth/1366,sy*photo.naturalHeight/768,w*photo.naturalWidth/1366,h*photo.naturalHeight/768,x,y,w,h)
+ }
+ c.save()
+ c.beginPath()
+ for(const [x,y] of [[590,578],[626,578],[640,651],[621,661],[578,686],[537,653],[587,629]])c.lineTo(x,y)
+ c.closePath();c.clip()
+ tile(711,571,529,571,113,88)
+ tile(642,655,529,655,113,39)
+ c.restore()
+ tile(642,660,595,660,34,49)
+ const shadow=c.createRadialGradient(612,707,0,612,707,24)
+ shadow.addColorStop(0,'#180f04c9');shadow.addColorStop(1,'#180f0400')
+ c.save();c.translate(0,707*.65);c.scale(1,.35);c.fillStyle=shadow;c.fillRect(580,680,64,52);c.restore()
+ photo.after(ledge)
+ scene.classList.add('composed')
+}
+
 // All scenic layers share the landscape's coordinates, including the portrait crop.
 export function overlook(home,traveler,reduced){
- const scene=home.querySelector('.scene'),photo=scene.querySelector('img')
+ const scene=home.querySelector('.scene')
  const layers=document.createElement('div')
  layers.className='weather'
  layers.setAttribute('aria-hidden','true')
@@ -80,33 +107,9 @@ export function overlook(home,traveler,reduced){
    })
   }
  }
- // Occlude the painted silhouette with neighboring wall and ledge textures
- // so only the live figure is visible as the cloak blows away from the ledge.
- const ledge=layer(522,568,126,150)
- layers.insertBefore(ledge,canvas)
- const c=ledge.getContext('2d')
- c.scale(2,2);c.translate(-522,-568)
- let ready=false
- photo.decode().then(()=>{
-  const tile=(sx,sy,x,y,w,h)=>{
-   c.drawImage(photo,sx*photo.naturalWidth/1366,sy*photo.naturalHeight/768,w*photo.naturalWidth/1366,h*photo.naturalHeight/768,x,y,w,h)
-  }
-  c.save()
-  c.beginPath()
-  for(const [x,y] of [[590,578],[626,578],[640,651],[621,661],[578,686],[537,653],[587,629]])c.lineTo(x,y)
-  c.closePath();c.clip()
-  tile(711,571,529,571,113,88)
-  tile(642,655,529,655,113,39)
-  c.restore()
-  tile(642,660,595,660,34,49)
-  const shadow=c.createRadialGradient(612,707,0,612,707,24)
-  shadow.addColorStop(0,'#180f04c9');shadow.addColorStop(1,'#180f0400')
-  c.save();c.translate(0,707*.65);c.scale(1,.35);c.fillStyle=shadow;c.fillRect(580,680,64,52);c.restore()
-  ready=true
- }).catch(()=>{})
  let painted=false
  return now=>{
-  if(!ready||(reduced&&painted))return
+  if(!scene.classList.contains('composed')||(reduced&&painted))return
   const t=reduced?0:now/1000
   person.walk(0,0,t,0,0,1)
   renderer.render(vista,camera)

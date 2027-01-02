@@ -1,28 +1,17 @@
-import {drift} from './overlook.js'
+import {composeLandscape,drift} from './overlook.js'
 import {contact,heading} from './contact.js'
 import {journey} from './world.js'
 
 const $ = s=>document.querySelector(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 $('svg').setAttribute('preserveAspectRatio','none')
-const route=$('#route')
-const length=route.getTotalLength()
-for(let i=0;i<=14;i++){
-  const p=route.getPointAtLength(i*length/14)
-  const dot=document.createElementNS('http://www.w3.org/2000/svg','ellipse')
-  Object.entries({cx:p.x,cy:p.y,rx:i?7:11,ry:i?5:8,fill:'#fff9bc',stroke:'#ff7e18'}).forEach(([k,v])=>dot.setAttribute(k,v))
-  $('#dots').append(dot)
-}
-// Give the landscape a painted frame before starting the route and its markers.
 const landscape=$('.scene img')
 $('#journey').style.setProperty('--cloud','url('+$('#cloud').src+')')
 if(!reduced)drift($('.scene'))
-landscape.decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+const composed=landscape.decode().then(()=>composeLandscape(landscape))
+composed.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   $('.scene').classList.add('ready')
-  if(!reduced)$('#dots').querySelectorAll('ellipse').forEach((dot,i)=>{
-    dot.animate([{opacity:0},{opacity:1}],{duration:200,delay:1550*i/14,fill:'backwards'})
-  })
-}))).catch(()=>{/* Keep the route hidden if the landscape cannot load. */})
+}))).catch(()=>{/* Leave the route hidden if the landscape cannot load. */})
 const projects=[
  ['MedScope Research','Python · PyTorch · SimCLR · FastAPI · React','For my major project, I built a research app for exploring chest X-ray models. It brings prediction heatmaps, similar cases and reviewer feedback into one place. I compared self-supervised pretraining with supervised learning on the same 2,000 held-out images across 14 findings. The results are for research only.','',''],
  ['SmartForm AI','TypeScript · React · Vite · Manifest V3 · Chrome Storage','I built a Chrome extension that matches form labels to a saved profile. It recognizes new fields as a page changes, skips completed inputs and lets users choose automatic filling, suggestions or manual control. Profile data stays in the browser.','SmartForm-AI',''],
@@ -202,4 +191,4 @@ document.addEventListener('click',e=>{
 // starts the journey immediately, including on a slow connection.
 $('#scroll').onclick=()=>{startJourney();if(go)go.begin();else viewQuick(true)}
 window.addEventListener('scroll',startJourney,{once:true,passive:true})
-landscape.decode().catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(startJourney)))
+composed.catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(startJourney)))

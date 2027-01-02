@@ -15,7 +15,7 @@ h1,h2{font:600 6.4vw/1 'Bodoni Moda',serif;letter-spacing:-.074em}
 .scene:not(.ready) use{animation-play-state:paused}
 svg{overflow:visible}
 use{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 2.2s ease-out}
-#dots{filter:drop-shadow(0 0 7px #ff4100)}
+.scene:not(.composed) img{visibility:hidden}
 .mist{pointer-events:none;background:radial-gradient(ellipse at 50% 80%,#fffaedaa,transparent 65%);animation:clear 1.6s both}
 @keyframes clear{to{opacity:0}}
 @keyframes arrive{from{transform:translateX(-50%) scale(1.12)}}
