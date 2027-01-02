@@ -162,6 +162,15 @@ function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false
 toggle.onclick=()=>{if(!menu.hidden)return closeMenu();menu.hidden=false;toggle.setAttribute('aria-expanded','true')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
 let go,failed=false
+function startJourney(){
+ if(go||failed)return
+ try{go=journey(stops,reduced)}
+ catch(error){
+  console.warn('3D mode unavailable',error);failed=true
+  document.body.classList.add('basic')
+  window.addEventListener('wheel',e=>{if(e.deltaY>0)viewQuick(true)},{once:true})
+ }
+}
 function viewQuick(show){
  quick.hidden=!show
  $('#journey').inert=show
@@ -181,14 +190,13 @@ document.addEventListener('click',e=>{
   quick.scrollTop=section.offsetTop-90
  }else{
   viewQuick(false)
+  startJourney()
   if(failed){if(id!=='home'){viewQuick(true);quick.scrollTop=$('#quick-'+id).offsetTop-90}return}
-  go(id)
+  go.navigate(id)
  }
 })
-try{go=journey(stops,reduced)}
-catch(error){
- console.warn('3D mode unavailable',error);failed=true
- document.body.classList.add('basic')
- $('#scroll').onclick=()=>viewQuick(true)
- window.addEventListener('wheel',e=>{if(e.deltaY>0)viewQuick(true)},{once:true})
-}
+// Give the hero a paint before initializing two WebGL contexts. Early input
+// starts the journey immediately, including on a slow connection.
+$('#scroll').onclick=()=>{startJourney();if(go)go.begin();else viewQuick(true)}
+window.addEventListener('scroll',startJourney,{once:true,passive:true})
+landscape.decode().catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(startJourney)))

@@ -80,7 +80,7 @@ function traveler(scene){
 }
 export function journey(stops,reduced){
  const el=id=>document.getElementById(id),section=el('journey'),canvas=el('world')
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.07,210)
@@ -169,13 +169,15 @@ export function journey(stops,reduced){
   })
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh
  }
+ // The descent looks north. Draw near masonry first for early depth rejection.
+ blocks.sort((a,b)=>b[2]-a[2]||b[1]-a[1])
  const walls=batch(new RoundedBoxGeometry(1,1,1,1,.027),new T.MeshStandardMaterial({map:rock,bumpMap:rock,bumpScale:.12}),blocks)
  const foliage=batch(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({map:rock,color:0x808539}),moss)
  const blades=batch(new T.ConeGeometry(1,1,3).rotateZ(.29),new T.MeshStandardMaterial({color:0xceac54,side:T.DoubleSide}),grass)
  // Lower foreground masonry along the sight line, without changing collision boundaries.
  const focus={value:new V()}
- for(const mesh of [walls,foliage,blades]){
-  mesh.material.onBeforeCompile=shader=>{
+ for(const material of [walls.material,foliage.material,blades.material]){
+  material.onBeforeCompile=shader=>{
    shader.uniforms.focus=focus
    shader.vertexShader='uniform vec3 focus;\n'+shader.vertexShader.replace('#include <project_vertex>',`
     vec4 world = instanceMatrix * vec4(transformed,1.);
@@ -197,19 +199,20 @@ export function journey(stops,reduced){
  const line=new T.MeshBasicMaterial({color:0xffed9b})
  const glow=new T.MeshBasicMaterial({color:0xff710b})
  const railStone=new T.MeshStandardMaterial({map:rock,color:0xcfb697})
+ const bridgeStone=[],strips=[[],[]],markers=[]
  for(let j=0;j<20;j++){
   const z=-9.5*unit-(j+.5)*unit/4
-  shape(scene,cube,railStone,0,-.24,z,2.7,.48,unit/4-.012)
+  bridgeStone.push([0,-.24,z,2.7,.48,unit/4-.012,1])
   for(const side of [-1,1]){
-   shape(scene,cube,glow,side*1.29,.024,z,.045,.045,unit/4)
+   strips[0].push([side*1.29,.024,z,.045,.045,unit/4,1])
    if(j%4===0){
-    shape(scene,cube,railStone,side*1.28,.32,z,.23,.76,.23)
-    shape(scene,ball,line,side*1.28,.79,z,.09,.09,.09)
+    bridgeStone.push([side*1.28,.32,z,.23,.76,.23,1])
+    markers.push([side*1.28,.79,z,.09,.09,.09,1])
     sprite(halo,side*1.28,.79,z,.86,.86,0xffb34c,.9)
    }
   }
  }
- const strips=[[],[]],markers=[]
+ batch(cube,railStone,bridgeStone)
  route.forEach((p,i)=>{
   if(i){
    const q=route[i-1]
@@ -312,8 +315,10 @@ export function journey(stops,reduced){
  }
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(2100000/(w*h))))
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+  const ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(2100000/(w*h)))
+  if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))
+   renderer.setDrawingBufferSize(w,h,ratio)
+  camera.aspect=w/h;camera.updateProjectionMatrix()
  }
  section.hidden=false;resize()
  new ResizeObserver(resize).observe(canvas)
@@ -376,7 +381,6 @@ export function journey(stops,reduced){
   if(flight!==null)return
   ready=false;flight=0;last=performance.now()
  }
- el('scroll').onclick=begin
  function navigate(id){
   const i=stops.findIndex(s=>s[0]===id)
   if(i<0&&id!=='home')return
@@ -410,6 +414,14 @@ export function journey(stops,reduced){
  scene.add(dust)
  const shade=shape(scene,new T.PlaneGeometry(),new T.MeshBasicMaterial({map:halo,color:0x1e1007,transparent:true,depthWrite:false,opacity:.85}),0,.039,0,1.65,1.28,1)
  shade.rotation.x=-Math.PI/2;shade.castShadow=false
+ // Geometry batches never move. Their material uniforms still follow the camera.
+ scene.traverse(object=>{
+  if(object.isInstancedMesh){
+   object.updateMatrixWorld(true)
+   object.matrixAutoUpdate=false
+   object.matrixWorldAutoUpdate=false
+  }
+ })
  // Compile in parallel with image loading. Upload textures before the descent.
  camera.position.copy(start)
  camera.lookAt(0,0,0)
@@ -422,6 +434,9 @@ export function journey(stops,reduced){
   if(!progress && !document.hidden && el('quick').hidden)renderer.render(scene,camera)
  }).finally(()=>{prepared=true;last=performance.now()})
  if(!saved && !location.hash)present(0,false)
+ // Crossfade at peak cloud cover. The full 7.2 second camera timeline stays
+ // continuous, but the two WebGL scenes overlap for less than one second.
+ const blendStart=.028,blendEnd=.041
  let lastUI=-1,lastOffset=NaN
  function frame(now){
   if(!active)return
@@ -438,7 +453,7 @@ export function journey(stops,reduced){
   const target=fraction()
   if(ready&&target>0&&!reduced)begin()
   if(flight!==null){
-   if(!prepared){if(target>0)setScroll(0);return}
+   if(!prepared){if(target>0)setScroll(0);animateHome(now);return}
    // Time the first descent independently of wheel/touch momentum.
    flight+=Math.max(0,Math.min(.16,(now-previous)/1000))
    const elapsed=clamp(flight/7.2)
@@ -458,7 +473,7 @@ export function journey(stops,reduced){
   if(ui!==lastUI){
    lastUI=ui
    const fade=smooth((progress-.004)/.061)
-   hero.style.opacity=1-fade
+   hero.style.opacity=1-smooth((progress-blendStart)/(blendEnd-blendStart))
    if(hero.inert!==(fade>.55))hero.inert=fade>.55
    veil.style.opacity=reduced||fade===1?0:Math.max(.001,Math.sin(fade*Math.PI)*.94)
    theater.style.setProperty('--ui',smooth((progress-.06)/.04))
@@ -468,8 +483,8 @@ export function journey(stops,reduced){
    if(progress>.044 && preview.isConnected)preview.remove()
    document.body.classList.toggle('inside',progress>.044)
   }
-  if(progress<.065)animateHome(now)
-  if(progress<.001&&flight===null){theater.classList.remove('at-gate');return}
+  if(progress<blendEnd)animateHome(now)
+  if(progress<=blendStart){theater.classList.remove('at-gate');return}
   const time=clamp((progress-.1)/.9)*stops.length
   let index=Math.min(stops.length-1,Math.floor(time))
   const phase=time-index
@@ -538,15 +553,17 @@ export function journey(stops,reduced){
   if(!reduced)dust.position.y=Math.sin(now*.00048)*.54
   for(const [i,m] of vapor.entries()){
    if(!reduced)m.position.x+=dt*.35*Math.sin(now*.0002+i)
-   if(i>=55)m.visible=fly<1
-   if(i>=55&&m.visible)m.material.opacity=.72*smooth((camera.position.distanceTo(m.position)-2)/9)*(1-fly)
+   if(i>=55){
+    m.material.opacity=.72*smooth((camera.position.distanceTo(m.position)-2)/9)*(1-fly)
+    m.visible=m.material.opacity>0
+   }
   }
-  el('trail').style.setProperty('--progress',progress*100+'%')
+  if(progress>.075)el('trail').style.setProperty('--progress',progress*100+'%')
   if(!arrived)renderer.render(scene,camera)
  }
  new IntersectionObserver(([entry])=>{
   if(entry.isIntersecting&&!active){active=true;last=performance.now();requestAnimationFrame(frame)}
   else if(!entry.isIntersecting)active=false
  }).observe(canvas)
- return navigate
+ return {navigate,begin}
 }

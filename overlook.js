@@ -16,7 +16,7 @@ export function overlook(home,traveler,reduced){
  // A small independent viewport keeps the full maze asleep while the cape moves.
  const canvas=layer(462,526,300,220)
  let renderer
- try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}
+ try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}
  catch{return ()=>{}}
  const vista=new T.Scene(),camera=new T.OrthographicCamera(-1.875,1.875,1.375,-1.375,.1,30)
  camera.position.set(0,1.68,8);camera.lookAt(0,.91,0)
@@ -41,6 +41,7 @@ export function overlook(home,traveler,reduced){
    const surface=layer(left,y,Math.abs(dx)+4*width,h)
    const ctx=surface.getContext('2d')
    ctx.scale(2,2)
+   ctx.fillStyle='#f0faff'
    const streams=Array.from({length:98},()=>[Math.random(),Math.random()-.5,Math.random()*.52+.8,Math.random()*1.5+.28])
    water.push(t=>{
     if(left>1366-visibleLeft||left+surface.width/2<visibleLeft)return
@@ -48,14 +49,15 @@ export function overlook(home,traveler,reduced){
     for(const [phase,offset,rate,size] of streams){
      const age=(phase+t*rate*.7)%1
      const u=age*age
-     const px=x-left+dx*(1-Math.exp(-age*6))+offset*width*(.67+u)+Math.sin(13*age+offset*31)*u*2
-     ctx.fillStyle='rgba(240,250,255,'+(.48*Math.sin(age*Math.PI)*(1-u))+')'
+     const curve=Math.exp(-age*6)
+     const px=x-left+dx*(1-curve)+offset*width*(.67+u)+Math.sin(13*age+offset*31)*u*2
+     ctx.globalAlpha=.48*Math.sin(age*Math.PI)*(1-u)
      ctx.beginPath()
-     ctx.ellipse(px,h*u,size*.44,1+age*9,-Math.sign(dx)*.72*Math.exp(-age*6),0,Math.PI*2)
+     ctx.ellipse(px,h*u,size*.44,1+age*9,-Math.sign(dx)*.72*curve,0,Math.PI*2)
      ctx.fill()
      if(age>.65){
       const mist=(age-.65)/.35
-      ctx.fillStyle='rgba(240,250,255,'+(.4*Math.sin(mist*Math.PI))+')'
+      ctx.globalAlpha=.4*Math.sin(mist*Math.PI)
       ctx.beginPath()
       ctx.arc(x-left+dx+offset*width*(1+mist*2),h*(.72+.28*mist),size*.8,0,Math.PI*2)
       ctx.fill()
