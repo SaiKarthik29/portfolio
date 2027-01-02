@@ -512,13 +512,16 @@ export function journey(stops,reduced){
    heading=T.MathUtils.lerp(heading,angle,smooth((step-i+1.95)/1.72))
   }
   const bearing=yaw+(free?0:heading*.93+.14*Math.sin(step*.55))
-  end.set(Math.sin(bearing)*5.9,3.28+pitch,Math.cos(bearing)*5.9).add(pos)
+  // Pull back on the open bridge so the arch clears the fixed phone header.
+  const bridge=mobile&&!free?smooth((step-34)/3):0
+  const follow=5.9+bridge*2.6
+  end.set(Math.sin(bearing)*follow,3.28+pitch+bridge*.6,Math.cos(bearing)*follow).add(pos)
   camera.position.lerpVectors(start,end,fly)
   camera.position.y+=altitude*.58
-  camera.position.x+=Math.sin(fly*Math.PI)*3
+  camera.position.x+=Math.sin(fly*Math.PI)*(mobile?.7:3)
   focus.value.copy(pos)
   for(let i=0;i<doors.length;i++)doors[i](distances[i])
-  look.set(pos.x-Math.sin(bearing)*1.6,mobile?.12:1.05,pos.z-Math.cos(bearing)*1.6)
+  look.set(pos.x-Math.sin(bearing)*1.6,mobile?.12+bridge*1.08:1.05,pos.z-Math.cos(bearing)*1.6)
   look.z-=(1-fly)*17
   look.y+=altitude*.97
   camera.lookAt(look)
