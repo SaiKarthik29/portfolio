@@ -106,7 +106,6 @@ export function journey(stops,reduced){
   return map
  }
  const rock=texture('stone')
- section.style.setProperty('--cloud','url('+el('cloud').src+')')
  const halo=paint(128,c=>{
   const g=c.createRadialGradient(64,64,0,64,64,64)
   g.addColorStop(0,'#fff');g.addColorStop(.26,'#fff7');g.addColorStop(1,'#fff0')

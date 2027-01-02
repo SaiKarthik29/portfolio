@@ -1,3 +1,4 @@
+import {drift} from './overlook.js'
 import {contact,heading} from './contact.js'
 import {journey} from './world.js'
 
@@ -14,6 +15,8 @@ for(let i=0;i<=14;i++){
 }
 // Give the landscape a painted frame before starting the route and its markers.
 const landscape=$('.scene img')
+$('#journey').style.setProperty('--cloud','url('+$('#cloud').src+')')
+if(!reduced)drift($('.scene'))
 landscape.decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   $('.scene').classList.add('ready')
   if(!reduced)$('#dots').querySelectorAll('ellipse').forEach((dot,i)=>{

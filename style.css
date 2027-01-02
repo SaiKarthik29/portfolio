@@ -11,7 +11,7 @@ h1,h2{font:600 6.4vw/1 'Bodoni Moda',serif;letter-spacing:-.074em}
 #home{height:100%;position:relative;overflow:hidden}
 .scene,.mist,.scene img,svg{position:absolute;width:100%;height:100%;inset:0}
 .scene{width:max(100%,142dvh);left:50%;transform:translateX(-50%);animation:arrive 1.6s ease-out}
-.scene:not(.ready) svg{visibility:hidden}
+.scene:not(.ready) :is(svg,.sky-drift){visibility:hidden}
 .scene:not(.ready) use{animation-play-state:paused}
 svg{overflow:visible}
 use{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 2.2s ease-out}

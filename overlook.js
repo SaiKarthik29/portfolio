@@ -1,5 +1,19 @@
 import * as T from 'three'
 
+// Start the CSS clouds with the landscape, independently of GPU setup.
+export function drift(scene){
+ const layers=document.createElement('div')
+ layers.className='weather sky-drift'
+ layers.setAttribute('aria-hidden','true')
+ for(const [x,y,w,h,seconds,opacity] of [[-22,28,56,22,47,.48],[56,24,75,27,55,.52],[-35,55,56,55,23,.85],[69,70,64,42,29,.85],[18,32,54,13,38,.23]]){
+  const fog=document.createElement('div')
+  fog.className='drifting'
+  Object.assign(fog.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',opacity,animationDuration:seconds+'s',animationDelay:-seconds*.37+'s'})
+  layers.append(fog)
+ }
+ scene.insertBefore(layers,scene.querySelector('svg'))
+}
+
 // All scenic layers share the landscape's coordinates, including the portrait crop.
 export function overlook(home,traveler,reduced){
  const scene=home.querySelector('.scene'),photo=scene.querySelector('img')
@@ -65,12 +79,6 @@ export function overlook(home,traveler,reduced){
     }
    })
   }
-  for(const [x,y,w,h,seconds,opacity] of [[-22,28,56,22,47,.48],[56,24,75,27,55,.52],[-35,55,56,55,23,.85],[69,70,64,42,29,.85],[18,32,54,13,38,.23]]){
-   const fog=document.createElement('div')
-   fog.className='drifting'
-   Object.assign(fog.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',opacity,animationDuration:seconds+'s',animationDelay:-seconds*.37+'s'})
-   layers.append(fog)
-  }
  }
  // Occlude the painted silhouette with neighboring wall and ledge textures
  // so only the live figure is visible as the cloak blows away from the ledge.
@@ -103,6 +111,6 @@ export function overlook(home,traveler,reduced){
   person.walk(0,0,t,0,0,1)
   renderer.render(vista,camera)
   for(const draw of water)draw(t)
-  if(!painted){scene.insertBefore(layers,scene.querySelector('svg'));painted=true}
+  if(!painted){scene.insertBefore(layers,scene.querySelector('.sky-drift,svg'));painted=true}
  }
 }
